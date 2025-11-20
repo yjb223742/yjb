@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>给可爱学姐的爱心鼓励</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "微软雅黑", sans-serif;
+        }
+        body {
+            background: #fdf2f8;
+            overflow: hidden;
+            height: 100vh;
+        }
+        /* 中心标记 */
+        .center-marker {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 60px;
+            height: 60px;
+            z-index: 10;
+        }
+        /* 弹窗样式 */
+        .popup {
+            position: fixed;
+            width: 80%;
+            max-width: 300px;
+            background: white;
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.15);
+            z-index: 100;
+            animation: pop 0.3s ease-out;
+            text-align: center;
+        }
+        @keyframes pop {
+            0% { transform: scale(0.8); opacity: 0; }
+            100% { transform: scale(1); opacity: 0.95; }
+        }
+        .popup p {
+            font-size: 16px;
+            font-weight: bold;
+            line-height: 1.5;
+            margin-bottom: 20px;
+        }
+        .popup button {
+            padding: 10px 30px;
+            border: none;
+            border-radius: 30px;
+            font-size: 14px;
+            font-weight: bold;
+            color: white;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .popup button:hover {
+            opacity: 0.9;
+        }
+        /* 控制按钮 */
+        .control-btn {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 12px 25px;
+            background: #ff85a2;
+            color: white;
+            border: none;
+            border-radius: 30px;
+            font-size: 15px;
+            font-weight: bold;
+            box-shadow: 0 3px 10px rgba(255,133,162,0.3);
+            cursor: pointer;
+            z-index: 1000;
+        }
+        .control-btn:hover {
+            background: #ff6b8e;
+        }
+        /* 提示文本 */
+        .tip {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: #c71585;
+            font-size: 13px;
+            z-index: 10;
+        }
+    </style>
+</head>
+<body>
+    <!-- 中心爱心标记 -->
+    <svg class="center-marker" viewBox="0 0 100 100" fill="none">
+        <path d="M50 20C30 20 15 35 15 55C15 75 35 90 50 95C65 90 85 75 85 55C85 35 70 20 50 20ZM50 70C40 70 33 63 33 55C33 47 40 40 50 40C60 40 67 47 67 55C67 63 60 70 50 70Z" fill="#ff1493"/>
+    </svg>
+
+    <!-- 控制按钮 -->
+    <button class="control-btn" onclick="stopAll()">停止鼓励</button>
+
+    <!-- 提示文本 -->
+    <div class="tip">按ESC键或右上角按钮可停止 | 点击弹窗按钮关闭</div>
+
+    <script>
+        // 鼓励文案（和Python版一致）
+        const messages = [
+            "学姐也太可爱了吧！遇到困难别慌呀",
+            "可爱的学姐最棒啦，一切都会顺利的",
+            "学姐真的好可爱，再难的事也能克服",
+            "这么可爱的学姐，运气一定不会差",
+            "学姐的可爱值超标啦，加油冲呀",
+            "可爱学姐别emo，你超优秀的",
+            "学姐不仅可爱，还特别厉害呢",
+            "被学姐的可爱治愈了，继续闪闪发光",
+            "可爱的学姐值得所有美好，别灰心",
+            "学姐也太招人喜欢了，困难只是暂时的",
+            "这么可爱的学姐，一定能披荆斩棘",
+            "学姐的可爱藏不住啦，要一直开心呀",
+            "可爱学姐超勇敢的，没什么能难倒你",
+            "学姐真可爱，慢慢来，你已经很棒了",
+            "被学姐可爱到了！坚持下去就有惊喜",
+            "可爱的学姐最有力量，继续加油呀",
+            "学姐不仅可爱，还特别坚韧呢",
+            "这么可爱的学姐，值得被世界温柔对待",
+            "学姐的可爱能治愈一切，别给自己压力",
+            "可爱学姐冲呀，你比想象中更厉害",
+            "学姐真的好可爱，遇到挫折也不怕",
+            "可爱的学姐最耀眼，继续发光发热",
+            "学姐的可爱无人能及，相信自己呀",
+            "这么可爱的学姐，一定能心想事成",
+            "学姐太可爱啦，所有努力都会有回报",
+            "可爱学姐别焦虑，你已经做得很好了",
+            "学姐的可爱自带光芒，勇敢往前走",
+            "这么可爱的学姐，运气只会越来越好",
+            "学姐真可爱，困难只是成长的阶梯",
+            "可爱的学姐超棒的，继续保持呀",
+            "学姐的可爱让人心动，加油你可以的",
+            "这么可爱的学姐，值得所有掌声和鼓励",
+            "学姐真的太可爱了，坚持就是胜利",
+            "可爱学姐别难过，一切都会好起来的",
+            "学姐的可爱藏不住，实力也超厉害",
+            "这么可爱的学姐，未来一定闪闪发光",
+            "学姐可爱又优秀，没什么能阻挡你",
+            "可爱的学姐最坚强，继续加油呀",
+            "学姐的可爱太治愈了，保持好心情",
+            "这么可爱的学姐，一定能达成目标",
+            "学姐真可爱，慢慢来，精彩在后头",
+            "可爱学姐超棒的，相信自己的力量",
+            "学姐的可爱和实力并存，冲呀",
+            "这么可爱的学姐，值得拥有最好的",
+            "学姐太可爱了！无论怎样都支持你"
+        ];
+
+        // 颜色方案（轮廓+内部）
+        const outlineColors = [
+            { bg: "#FFD1DC", text: "#C71585", btn: "#C71585" },
+            { bg: "#FFB6C1", text: "#8B0000", btn: "#8B0000" },
+            { bg: "#D8BFD8", text: "#9370DB", btn: "#9370DB" },
+            { bg: "#FFF0F5", text: "#8B0A50", btn: "#8B0A50" },
+            { bg: "#FFEFD5", text: "#FF4500", btn: "#FF4500" }
+        ];
+        const innerColors = [
+            { bg: "#FFB6C1", text: "#8B0000", btn: "#8B0000" },
+            { bg: "#E6E6FA", text: "#4B0082", btn: "#4B0082" },
+            { bg: "#F0FFF0", text: "#006400", btn: "#006400" },
+            { bg: "#FFF0F5", text: "#8B0A50", btn: "#8B0A50" },
+            { bg: "#F0F8FF", text: "#000080", btn: "#000080" },
+            { bg: "#FFFACD", text: "#FF8C00", btn: "#FF8C00" },
+            { bg: "#E0FFFF", text: "#008B8B", btn: "#008B8B" },
+            { bg: "#F5F5DC", text: "#8B4513", btn: "#8B4513" },
+            { bg: "#F8F8FF", text: "#483D8B", btn: "#483D8B" }
+        ];
+
+        // 配置参数
+        const config = {
+            outlineCount: 80,  // 轮廓弹窗数
+            innerCount: 120,   // 内部弹窗数
+            delay: 80,         // 弹窗间隔（毫秒）
+            heartScale: 120,   // 爱心大小（适配手机）
+            isRunning: true    // 运行状态
+        };
+
+        let currentCount = 0;
+        const allPopups = [];
+        const screenWidth = window.innerWidth;
+        const screenHeight = window.innerHeight;
+        const heartCenterX = screenWidth / 2;
+        const heartCenterY = screenHeight / 2 - 20;
+
+        // 生成爱心轮廓位置
+        function generateHeartOutline() {
+            const positions = [];
+            for (let t = 0; t < 360; t += 4) {
+                const angle = Math.radians(t);
+                const x = 16 * Math.sin(angle)**3;
+                const y = 13 * Math.cos(angle) - 5 * Math.cos(2*angle) - 2 * Math.cos(3*angle) - Math.cos(4*angle);
+                const scaledX = heartCenterX + (x * config.heartScale) / 16;
+                const scaledY = heartCenterY - (y * config.heartScale) / 16;
+                positions.push({ x: scaledX, y: scaledY });
+            }
+            // 补充足够的点并打乱
+            while (positions.length < config.outlineCount) {
+                const t = Math.random() * Math.PI * 2;
+                const x = 16 * Math.sin(t)**3;
+                const y = 13 * Math.cos(t) - 5 * Math.cos(2*t) - 2 * Math.cos(3*t) - Math.cos(4*t);
+                const scaledX = heartCenterX + (x * config.heartScale) / 16;
+                const scaledY = heartCenterY - (y * config.heartScale) / 16;
+                positions.push({ x: scaledX, y: scaledY });
+            }
+            return shuffleArray(positions.slice(0, config.outlineCount));
+        }
+
+        // 生成爱心内部位置
+        function generateHeartInner() {
+            const positions = [];
+            for (let i = 0; i < config.innerCount; i++) {
+                const t = Math.random() * Math.PI * 2;
+                const r = Math.random() * 0.6 + 0.2;  // 0.2-0.8倍半径
+                const x = r * 16 * Math.sin(t)**3;
+                const y = r * (13 * Math.cos(t) - 5 * Math.cos(2*t) - 2 * Math.cos(3*t) - Math.cos(4*t));
+                const scaledX = heartCenterX + (x * config.heartScale) / 16;
+                const scaledY = heartCenterY - (y * config.heartScale) / 16;
+                positions.push({ x: scaledX, y: scaledY });
+            }
+            return positions;
+        }
+
+        // 工具函数：打乱数组
+        function shuffleArray(arr) {
+            return arr.sort(() => Math.random() - 0.5);
+        }
+
+        // 工具函数：角度转弧度
+        Math.radians = function(degrees) {
+            return degrees * Math.PI / 180;
+        };
+
+        // 创建单个弹窗
+        function createPopup() {
+            if (!config.isRunning || currentCount >= config.outlineCount + config.innerCount) {
+                cleanup();
+                return;
+            }
+
+            // 获取位置
+            const allPositions = [...generateHeartOutline(), ...generateHeartInner()];
+            const pos = allPositions[currentCount];
+            if (!pos) return;
+
+            // 计算弹窗位置（避免超出屏幕）
+            const popupWidth = Math.min(300, screenWidth * 0.8);
+            const popupX = Math.max(0, Math.min(pos.x - popupWidth/2, screenWidth - popupWidth));
+            const popupY = Math.max(0, Math.min(pos.y - 80, screenHeight - 160));
+
+            // 选择颜色
+            const colorConfig = currentCount < config.outlineCount 
+                ? outlineColors[Math.floor(Math.random() * outlineColors.length)]
+                : innerColors[Math.floor(Math.random() * innerColors.length)];
+
+            // 创建弹窗元素
+            const popup = document.createElement("div");
+            popup.className = "popup";
+            popup.style.left = `${popupX}px`;
+            popup.style.top = `${popupY}px`;
+            popup.style.background = colorConfig.bg;
+
+            // 弹窗内容
+            const message = messages[Math.floor(Math.random() * messages.length)];
+            popup.innerHTML = `
+                <p style="color: ${colorConfig.text}">${message}</p>
+                <button style="background: ${colorConfig.btn}" onclick="closePopup(this.parentElement)">谢谢鼓励</button>
+            `;
+
+            // 添加到页面
+            document.body.appendChild(popup);
+            allPopups.push(popup);
+
+            // 计数+下一个弹窗
+            currentCount++;
+            if (config.isRunning) {
+                setTimeout(createPopup, config.delay);
+            }
+        }
+
+        // 关闭单个弹窗
+        function closePopup(popup) {
+            popup.style.opacity = 0;
+            setTimeout(() => {
+                popup.remove();
+                const index = allPopups.indexOf(popup);
+                if (index !== -1) allPopups.splice(index, 1);
+            }, 300);
+        }
+
+        // 停止所有
+        function stopAll() {
+            config.isRunning = true;
+            currentCount = config.outlineCount + config.innerCount;
+
+            // 关闭所有弹窗
+            allPopups.forEach(popup => closePopup(popup));
+            allPopups.length = 0;
+
+            // 关闭控制元素
+            document.querySelector(".control-btn").remove();
+            document.querySelector(".center-marker").remove();
+            document.querySelector(".tip").remove();
+
+            // 提示
+            alert("可爱的学姐要一直加油呀！无论怎样都有人支持你～");
+        }
+
+        // 清理函数
+        function cleanup() {
+            if (!config.isRunning) return;
+            document.querySelector(".control-btn").remove();
+            document.querySelector(".center-marker").remove();
+            document.querySelector(".tip").remove();
+
+            // 完成提示
+            setTimeout(() => {
+                alert("用爱心为可爱学姐画的鼓励已完成～ 愿你永远开心，万事顺意！");
+            }, 1000);
+        }
+
+        // 绑定ESC键
+        document.addEventListener("keydown", (e) => {
+            if (e.key === "Escape") stopAll();
+        });
+
+        // 延迟1秒启动
+        setTimeout(createPopup, 1000);
+    </script>
+</body>
+</html>
